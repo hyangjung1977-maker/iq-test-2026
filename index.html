@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>추론력 테스트 60</title>
+<meta name="claude:search" content="도형 행렬, 수열, 논리 문제 60개(간단 모드 30개)를 제한시간 안에 푸는 한국어 IQ 스타일 추론 테스트. 영역별 점수와 해설, 비표준화 참고 지수를 보여준다. 공식 지능검사가 아니다.">
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--ink:#171a26;--sub:#5d6378;--line:#d9dce6;--acc:#3b4cca;--ok:#18794e;--no:#c23b3b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#11131a;--card:#1a1d27;--ink:#eceef6;--sub:#a0a6bd;--line:#333848;--acc:#8c9bff;--ok:#55c994;--no:#ff7f7f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:620px;margin:0 auto;padding:24px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px}
+h1{font-size:1.6rem;margin:0 0 6px}h2{font-size:1.1rem;margin:0 0 10px}
+.sub{color:var(--sub);font-size:.92rem}
+button{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:8px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:330px;margin:12px auto}
+.cell{aspect-ratio:1;border:1.5px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:2rem;color:var(--sub)}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.opts.text{grid-template-columns:1fr}
+.opts button{padding:6px}.opts.text button{padding:12px;text-align:left}
+button.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+button.good{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok) inset}
+button.bad{border-color:var(--no);box-shadow:0 0 0 3px var(--no) inset}
+svg{width:100%;height:100%;display:block;color:var(--ink)}
+.q{font-size:1.1rem;font-weight:600;white-space:pre-line}
+.big{font-size:2.6rem;font-weight:800;line-height:1.2}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
+.dots button{width:34px;height:34px;padding:0;font-size:.8rem}
+.dots .done{background:var(--line)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const $=document.getElementById('app');
+let R,S={mode:'home'},items=[],timer;
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const int=n=>Math.floor(R()*n),pick=a=>a[int(a.length)];
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=int(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---- 도형 행렬 ---- */
+const DOM={shape:['circle','square','triangle','diamond','penta'],fill:['none','solid','half'],count:[1,2,3],size:[9,13,17],rot:[0,90,180,270]};
+function shapeSvg(sh,x,y,r,fill,rot){
+ const f=fill==='none'?'none':'currentColor',o=fill==='half'?.35:1;
+ const a=`fill="${f}" fill-opacity="${o}" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"`;
+ const P=p=>`<polygon points="${p.map(([i,j])=>(x+i*r)+','+(y+j*r)).join(' ')}" ${a}/>`;
+ if(sh==='circle')return`<circle cx="${x}" cy="${y}" r="${r}" ${a}/>`;
+ if(sh==='square')return P([[-.85,-.85],[.85,-.85],[.85,.85],[-.85,.85]]);
+ if(sh==='triangle')return P([[0,-1],[1,.8],[-1,.8]]);
+ if(sh==='diamond')return P([[0,-1.1],[.75,0],[0,1.1],[-.75,0]]);
+ if(sh==='penta')return P([0,1,2,3,4].map(k=>[Math.sin(k*1.2566),-Math.cos(k*1.2566)]));
+ return`<g transform="rotate(${rot} ${x} ${y})">${P([[0,-1.2],[.9,0],[.35,0],[.35,1.1],[-.35,1.1],[-.35,0],[-.9,0]])}</g>`;
+}
+const wrap=s=>`<svg viewBox="0 0 100 100" role="img">${s}</svg>`;
+function draw(c){
+ const n=c.count,r=n>1?Math.min(c.size,14):c.size*1.5;
+ const pos=[[[50,50]],[[32,50],[68,50]],[[50,30],[30,68],[70,68]]][n-1];
+ return wrap(pos.map(([x,y])=>shapeSvg(c.shape,x,y,r,c.fill,c.rot)).join(''));
+}
+const NAME={shape:'모양',fill:'채움',count:'개수',size:'크기',rot:'방향'};
+function matrix(vary){
+ const arrow=vary.includes('rot');
+ const base={shape:arrow?'arrow':pick(DOM.shape),fill:pick(DOM.fill),count:1,size:13,rot:0},rules={},notes=[];
+ let latin=shuf([1,2]);
+ for(const k of vary){
+  if(k==='rot'){const st=pick([1,3]),off=[int(4),int(4),int(4)];rules[k]=(r,c)=>DOM.rot[(off[r]+st*c)%4];notes.push(`방향: 오른쪽으로 갈수록 ${st===1?'시계':'반시계'} 방향으로 90° 회전`);continue}
+  const v=shuf(DOM[k]).slice(0,3);
+  if((k==='count'||k==='size')&&R()<.5){const s=DOM[k].slice();if(R()<.5)s.reverse();rules[k]=(r,c)=>s[c];notes.push(`${NAME[k]}: 왼쪽에서 오른쪽으로 일정하게 ${s[0]<s[2]?'증가':'감소'}`)}
+  else{const m=latin[0];latin.reverse();const o=int(3);rules[k]=(r,c)=>v[(r*m+c+o)%3];notes.push(`${NAME[k]}: 각 행에 서로 다른 세 가지가 한 번씩 등장`)}
+ }
+ const at=(r,c)=>{const x={...base};for(const k in rules)x[k]=rules[k](r,c);return x};
+ const ans=at(2,2),cells=[];for(let i=0;i<8;i++)cells.push(draw(at(i/3|0,i%3)));
+ const keys=arrow?['rot','fill','count']:['shape','fill','count'];
+ const all=[...new Set([...vary,...keys])];
+ const seen=new Set([draw(ans)]),wrong=[];
+ for(let t=0;wrong.length<5&&t<500;t++){
+  const d={...ans};for(const k of shuf(all).slice(0,R()<.7?1:2))d[k]=pick(DOM[k].filter(v=>v!==ans[k]));
+  const s=draw(d);if(!seen.has(s)){seen.add(s);wrong.push(s)}
+ }
+ return{type:'도형 추론',cells,...options(draw(ans),wrong),why:notes.join('\n')};
+}
+/* 선 조합 행렬 */
+const SEG=['M20 20H80','M20 50H80','M20 80H80','M20 20V80','M50 20V80','M80 20V80','M20 20L80 80','M80 20L20 80'];
+const lines=m=>wrap(SEG.map((d,i)=>m>>i&1?`<path d="${d}" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/>`:'').join(''));
+const bits=m=>SEG.reduce((n,_,i)=>n+(m>>i&1),0);
+const OPS={union:[(a,b)=>a|b,'앞의 두 칸을 겹친 것(겹치는 선도 남음)'],xor:[(a,b)=>a^b,'앞의 두 칸을 겹치되, 겹치는 선은 지움'],and:[(a,b)=>a&b,'앞의 두 칸에 공통으로 있는 선만 남김']};
+function lineMatrix(op){
+ const f=OPS[op][0],rows=[];
+ while(rows.length<3){
+  const a=int(256),b=int(256),c=f(a,b);
+  if(bits(a)>=2&&bits(a)<=5&&bits(b)>=2&&bits(b)<=5&&bits(a&b)>=1&&(a&~b)&&(b&~a)&&bits(c)>=(op==='and'?1:2))rows.push([a,b,c]);
+ }
+ const[a,b,ans]=rows[2],seen=new Set([ans]),wrong=[];
+ for(const m of shuf([a|b,a^b,a&b,a&~b,b&~a]))if(m&&!seen.has(m)&&wrong.length<3){seen.add(m);wrong.push(m)}
+ while(wrong.length<5){const m=ans^(1<<int(8));const n=R()<.4?m^(1<<int(8)):m;if(n&&!seen.has(n)){seen.add(n);wrong.push(n)}}
+ return{type:'도형 추론',cells:rows.flat().slice(0,8).map(lines),...options(lines(ans),wrong.map(lines)),why:'가로줄의 셋째 칸은 '+OPS[op][1]+'.'};
+}
+function options(right,wrong){const o=shuf([right,...wrong]);return{opts:o,ans:o.indexOf(right)}}
+
+/* ---- 수열 ---- */
+function series(kind){
+ let s=[],why,a=2+int(7),d=3+int(5);
+ if(kind===0){s=[0,1,2,3,4,5].map(i=>a+d*i);why=`매번 ${d}씩 더합니다.`}
+ if(kind===1){const m=pick([2,3]);s=[0,1,2,3,4,5].map(i=>a*m**i);why=`매번 ${m}을 곱합니다.`}
+ if(kind===2){let x=a;for(let i=0;i<6;i++){s.push(x);x+=d+2*i}why=`차이가 ${d}, ${d+2}, ${d+4}…로 2씩 커집니다.`}
+ if(kind===3){const b=30+int(20),e=2+int(4);for(let i=0;i<4;i++)s.push(a+d*i,b-e*i);s=s.slice(0,7);why=`두 수열이 번갈아 나옵니다. 홀수 번째는 +${d}, 짝수 번째는 -${e}.`}
+ if(kind===4){s=[a,d];while(s.length<7)s.push(s.at(-1)+s.at(-2));why='앞의 두 수를 더하면 다음 수가 됩니다.'}
+ if(kind===5){let x=a;s=[x];for(let i=0;i<6;i++){x=i%2?x+d:x*2;s.push(x)}why=`×2와 +${d}를 번갈아 적용합니다.`}
+ const six=f=>[0,1,2,3,4,5].map(f);
+ if(kind===6){const c=int(9)-4,k=2+int(4);s=six(i=>(k+i)**2+c);why=`연속한 수의 제곱에 ${c<0?'-':'+'}${Math.abs(c)}를 한 수열입니다.`}
+ if(kind===7){const c=int(5);s=six(i=>(i+1)**3+c);why=`1, 2, 3…의 세제곱에 ${c}를 더한 수열입니다.`}
+ if(kind===8){let x=a+1;s=six(()=>{const v=x;x=2*x-1;return v});why='앞의 수에 2를 곱하고 1을 뺍니다.'}
+ if(kind===9){s=six(i=>a+d*(2**i-1));why=`차이가 ${d}, ${2*d}, ${4*d}…로 두 배씩 커집니다.`}
+ if(kind===10){let x=a;s=six(i=>x*=i+1);why='곱하는 수가 2, 3, 4…로 1씩 커집니다.'}
+ if(kind===11){const e=1+int(d-1);let x=a+10;s=[0,1,2,3,4,5,6].map(i=>{const v=x;x+=i%2?-e:d;return v});why=`+${d}와 -${e}를 번갈아 적용합니다.`}
+ if(kind===12){let x=a;s=[x];for(const p of [2,3,5,7,11,13])s.push(x+=p);why='차이가 소수 2, 3, 5, 7, 11, 13 순입니다.'}
+ if(kind===13){s=[1,a,d+4];while(s.length<7)s.push(s.at(-1)+s.at(-2)+s.at(-3));why='앞의 세 수를 더하면 다음 수가 됩니다.'}
+ const right=s.pop(),w=new Set();
+ for(const v of shuf([right+1,right-1,right+2,right-2,right+d,right-d,right+10,s.at(-1)+d]))if(v!==right&&w.size<5)w.add(v);
+ for(let k=3;w.size<5;k++)if(right+k!==right)w.add(right+k);
+ return{type:'수 추론',q:'다음에 올 수는?\n'+s.join(',  ')+',  ?',...options(String(right),[...w].map(String)),why};
+}
+/* ---- 논리 (첫 번째 보기가 정답) ---- */
+const LOGIC=[
+['모든 A는 B이다. 어떤 C는 A이다.\n반드시 참인 것은?',['어떤 C는 B이다','모든 C는 B이다','모든 B는 A이다','어떤 C는 B가 아니다'],'A인 C는 모두 B이므로, 적어도 일부 C는 B입니다.'],
+['비가 오면 땅이 젖는다. 지금 땅이 젖지 않았다.\n반드시 참인 것은?',['비가 오지 않는다','비가 온다','비가 왔다가 그쳤다','알 수 있는 것이 없다'],'대우: 땅이 젖지 않았으면 비가 오지 않는 것입니다.'],
+['지수는 민호보다 크고, 하나는 민호보다 작다. 준은 지수보다 크다.\n두 번째로 큰 사람은?',['지수','민호','준','하나'],'준 > 지수 > 민호 > 하나 순입니다.'],
+['A, B, C 중 한 명만 참말을 한다.\nA: "B는 거짓말쟁이다."\nB: "C는 거짓말쟁이다."\nC: "A와 B는 둘 다 거짓말쟁이다."\n참말을 하는 사람은?',['B','A','C','알 수 없다'],'B가 참이면 C는 거짓, A의 말도 거짓이 되어 모순이 없습니다.'],
+['어떤 달의 3일이 화요일이다.\n같은 달 27일은 무슨 요일인가?',['금요일','목요일','토요일','수요일'],'24일 뒤는 3주와 3일 뒤이므로 화+3=금요일입니다.'],
+['어떤 시계가 3시 정각이다.\n100시간 뒤에는 몇 시를 가리키는가? (12시간제)',['7시','1시','5시','9시'],'100을 12로 나눈 나머지는 4이고, 3+4=7입니다.'],
+['장갑 : 손 = 양말 : ?',['발','신발','다리','옷'],'착용하는 물건과 착용하는 부위의 관계입니다.'],
+['씨앗 : 나무 = 알 : ?',['새','둥지','깃털','껍데기'],'자라기 전 단계와 다 자란 것의 관계입니다.'],
+['어떤 연못의 수련은 매일 두 배로 늘어 30일째에 연못을 다 덮는다.\n절반을 덮는 날은?',['29일째','15일째','28일째','20일째'],'하루에 두 배이므로 다 덮기 하루 전이 절반입니다.'],
+['기계 5대가 5분에 부품 5개를 만든다.\n기계 100대가 부품 100개를 만드는 시간은?',['5분','100분','20분','1분'],'기계 한 대가 부품 하나를 5분에 만듭니다.'],
+['모든 새는 알을 낳는다. 펭귄은 새이다.\n반드시 참인 것은?',['펭귄은 알을 낳는다','알을 낳으면 새이다','펭귄은 날 수 있다','모든 알은 새의 것이다'],'모든 새에 해당하는 성질은 펭귄에게도 해당합니다.'],
+['어떤 A도 B가 아니다. 모든 C는 A이다.\n반드시 참인 것은?',['어떤 C도 B가 아니다','어떤 C는 B이다','모든 A는 C이다','모든 B는 C이다'],'C는 모두 A 안에 있고, A는 B와 겹치지 않습니다.'],
+['시험에 합격하려면 반드시 등록해야 한다. 영희는 합격했다.\n반드시 참인 것은?',['영희는 등록했다','등록하면 합격한다','영희는 1등이다','등록한 사람은 모두 합격했다'],'등록은 합격의 필요조건입니다.'],
+['A이면 B이다. B이면 C이다. C가 아니다.\n반드시 참인 것은?',['A가 아니다','A이다','B이다','A는 알 수 없다'],'대우를 이어 적용하면 C가 아님 → B가 아님 → A가 아님.'],
+['다섯 명이 달린다. 갑은 을보다 먼저, 병보다 늦게 들어왔다. 정은 병보다 먼저, 무는 을보다 늦게 들어왔다.\n3등은?',['갑','병','을','정'],'정 > 병 > 갑 > 을 > 무 순입니다.'],
+['A, B, C, D가 한 줄로 선다. A는 맨 앞, D는 B 바로 뒤, C는 맨 뒤가 아니다.\n맨 뒤는?',['D','B','C','A'],'BD가 붙어 있고 C가 맨 뒤가 아니므로 A, C, B, D 순입니다.'],
+['세 상자 중 하나에 보물이 있고, 안내문 중 하나만 참이다.\n1번: "보물은 여기 있다."\n2번: "보물은 여기 없다."\n3번: "보물은 1번에 없다."\n보물이 있는 상자는?',['2번','1번','3번','알 수 없다'],'1번과 3번은 반대라서 하나가 참입니다. 따라서 2번은 거짓이고, 보물은 2번에 있습니다.'],
+['오늘의 3일 뒤는 월요일이다.\n어제는 무슨 요일인가?',['목요일','수요일','금요일','토요일'],'오늘은 금요일이므로 어제는 목요일입니다.'],
+['나는 북쪽을 보고 있다. 오른쪽으로 90°, 다시 180°, 그다음 왼쪽으로 90° 돌았다.\n지금 보는 방향은?',['남쪽','북쪽','동쪽','서쪽'],'동 → 서 → 남 순으로 바뀝니다.'],
+['동쪽으로 3km, 북쪽으로 4km 걸었다.\n출발점까지의 직선거리는?',['5km','7km','6km','1km'],'3, 4, 5 직각삼각형입니다.'],
+['의사 : 병원 = 교사 : ?',['학교','학생','교과서','수업'],'직업과 일하는 장소의 관계입니다.'],
+['책 : 작가 = 교향곡 : ?',['작곡가','지휘자','연주자','악기'],'작품과 만든 사람의 관계입니다.'],
+['온도계 : 온도 = 저울 : ?',['무게','길이','시간','접시'],'도구와 측정 대상의 관계입니다.'],
+['물 : 갈증 = 음식 : ?',['허기','맛','요리','식탁'],'해소하는 것과 해소되는 상태의 관계입니다.'],
+['나머지와 성격이 다른 하나는?',['고래','상어','참치','고등어'],'고래만 포유류입니다.'],
+['나머지와 성격이 다른 하나는?',['달','수성','화성','목성'],'달은 위성이고 나머지는 행성입니다.'],
+['나머지와 성격이 다른 하나는?',['구리','유리','철','알루미늄'],'유리만 금속이 아닙니다.'],
+['나머지와 성격이 다른 하나는?',['27','16','25','36'],'16, 25, 36은 제곱수이고 27은 아닙니다.'],
+['나머지와 성격이 다른 하나는?',['51','23','37','41'],'51 = 3×17로 소수가 아닙니다.'],
+['알파벳 규칙: A, C, F, J, O, ?',['U','T','V','S'],'2, 3, 4, 5, 6칸씩 건너뜁니다.'],
+['한글 자음 규칙: ㄱ, ㄷ, ㅁ, ㅅ, ?',['ㅈ','ㅊ','ㅇ','ㅋ'],'자음 순서에서 하나씩 건너뜁니다.'],
+['어떤 암호에서 CAT을 DBU로 쓴다.\n같은 규칙으로 DOG는?',['EPH','CNF','EPI','FQI'],'각 글자를 다음 글자로 바꿉니다.'],
+['방망이와 공의 값은 합쳐 1,100원이고, 방망이가 공보다 1,000원 비싸다.\n공의 값은?',['50원','100원','150원','10원'],'공 x, 방망이 x+1000이므로 2x+1000=1100입니다.'],
+['세 사람이 서로 한 번씩 악수하면 3번이다.\n8명이면 몇 번인가?',['28번','56번','16번','36번'],'8×7÷2 = 28.'],
+['검은 양말 10켤레와 흰 양말 10켤레가 낱짝으로 섞여 있다.\n같은 색 한 켤레를 확실히 얻으려면 최소 몇 짝을 꺼내야 하는가?',['3짝','2짝','11짝','21짝'],'색이 두 가지이므로 세 짝이면 둘은 같은 색입니다.'],
+['4명이 6일 걸리는 일을 8명이 하면 며칠 걸리는가? (작업 속도는 모두 같음)',['3일','12일','4일','2일'],'일의 양은 24인·일이고 24÷8=3.'],
+['갈 때 시속 60km, 같은 길을 올 때 시속 40km로 달렸다.\n왕복 평균 속력은?',['시속 48km','시속 50km','시속 52km','시속 45km'],'거리 120km씩이면 240km를 5시간에 갑니다.'],
+['정육면체의 겉면을 모두 칠한 뒤 27개의 작은 정육면체로 잘랐다.\n두 면만 칠해진 조각은 몇 개인가?',['12개','8개','6개','18개'],'모서리마다 가운데 조각 1개, 모서리는 12개입니다.'],
+['아버지는 40세, 아들은 10세이다.\n아버지 나이가 아들의 2배가 되는 것은 몇 년 뒤인가?',['20년','10년','15년','30년'],'40+x = 2(10+x)에서 x=20.'],
+['종이를 반으로 3번 접은 뒤 가운데에 구멍 하나를 완전히 뚫었다. 접힌 선은 피했다.\n펼치면 구멍은 몇 개인가?',['8개','6개','3개','4개'],'8겹이므로 구멍은 8개입니다.']];
+
+const MODES={full:{n:[32,14,14],min:50,label:'정식 60문항 · 50분'},quick:{n:[16,7,7],min:25,label:'간단 30문항 · 25분'}};
+const VARY=[['shape'],['fill'],['count'],['size'],['rot'],['shape','fill'],['count','shape'],['size','shape'],['rot','fill'],['count','fill'],['size','fill'],['rot','count'],['shape','fill'],['count','shape'],['rot','fill'],['size','shape','fill'],['count','shape','fill'],['rot','count','fill'],['size','shape','fill'],['count','shape','fill'],['rot','count','fill'],['count','shape','fill']];
+const LINE=['union','and','union','and','xor','union','xor','and','xor','xor'];
+const SERIES=[0,1,2,11,6,9,8,3,4,5,12,10,7,13];
+const spread=(a,n)=>Array.from({length:n},(_,i)=>a[Math.floor(i*a.length/n)]);
+function build(seed,mode){
+ R=rng(seed);
+ const[nf,ns,nl]=MODES[mode].n;
+ const nline=Math.round(nf*LINE.length/32);
+ const fig=[...spread(VARY,nf-nline).map(v=>()=>matrix(v)),...spread(LINE,nline).map(o=>()=>lineMatrix(o))];
+ const ser=spread(SERIES,ns).map(k=>()=>series(k));
+ const log=shuf(LOGIC).slice(0,nl).map(([q,o,why])=>()=>({type:'언어·논리',q,...options(o[0],o.slice(1)),why,text:1}));
+ // 영역을 섞되, 도형·수는 쉬운 문제부터
+ return[fig,ser,log].flatMap(g=>g.map((f,i)=>[(i+.5)/g.length,f])).sort((x,y)=>x[0]-y[0]).map(x=>x[1]());
+}
+function home(){
+ $.innerHTML=`<div class="card"><h1>추론력 테스트 60</h1><p>도형 · 수 · 언어논리 추론 문제입니다. 뒤로 갈수록 어려워집니다.</p>
+ <p class="sub">멘사(Mensa)와 무관한 자체 제작 문항이며, 표준화된 지능검사가 아닙니다. 결과로 실제 IQ나 멘사 가입 자격을 판정할 수 없습니다.</p>
+ <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="pri" data-m="full">${MODES.full.label}</button><button data-m="quick">${MODES.quick.label}</button></div></div>
+ <div class="card sub">틀려도 감점은 없습니다. 조용한 곳에서 도구(계산기·메모) 없이 푸는 것을 권합니다. 매번 문제가 새로 만들어집니다(언어·논리 일부는 반복될 수 있음).</div>`;
+ $.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const size=b.dataset.m,seed=Date.now()%2147483647;S={v:2,mode:'test',size,seed,i:0,a:{},end:Date.now()+MODES[size].min*60000};start();scrollTo(0,0)});
+}
+const left=()=>Math.max(0,Math.round((S.end-Date.now())/1000));
+const clock=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+const body=q=>(q.cells?`<div class="q">물음표에 들어갈 것은?</div><div class="grid">${q.cells.map(c=>`<div class="cell">${c}</div>`).join('')}<div class="cell">?</div></div>`:`<div class="q">${q.q}</div>`);
+function test(){
+ const q=items[S.i];
+ $.innerHTML=`<div class="row"><span class="sub">${S.i+1} / ${items.length} · ${q.type}</span><b id="t">${clock(left())}</b></div>
+ <div class="bar"><i style="width:${Object.keys(S.a).length/items.length*100}%"></i></div>
+ <div class="card">${body(q)}<div class="opts ${q.text?'text':''}">${q.opts.map((o,k)=>`<button data-k="${k}" class="${S.a[S.i]===k?'sel':''}" style="${q.cells?'aspect-ratio:1':''}" aria-pressed="${S.a[S.i]===k}">${o}</button>`).join('')}</div></div>
+ <div class="row"><button id="p" ${S.i?'':'disabled'}>이전</button><button id="n" class="pri">${S.i<items.length-1?'다음':'제출하기'}</button></div>
+ <div class="dots">${items.map((_,k)=>`<button data-j="${k}" class="${k in S.a?'done ':''}${k===S.i?'sel':''}">${k+1}</button>`).join('')}</div>
+ <p class="sub" id="msg"></p>`;
+ $.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.a[S.i]=+b.dataset.k;test()});
+ $.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{S.i=+b.dataset.j;test()});
+ p.onclick=()=>{S.i--;test()};
+ let armed=false;
+ n.onclick=()=>{if(S.i<items.length-1){S.i++;test();return}
+  const miss=items.length-Object.keys(S.a).length;
+  if(miss&&!armed){armed=true;msg.textContent=`안 푼 문제가 ${miss}개 있습니다. 그대로 내려면 한 번 더 누르세요.`;return}finish()};
+}
+function start(){
+ items=build(S.seed,S.size);clearInterval(timer);
+ if(S.mode==='result')return result();
+ timer=setInterval(()=>{if(!left())return finish();const e=document.getElementById('t');if(e)e.textContent=clock(left())},500);
+ test();
+}
+function finish(){clearInterval(timer);S.mode='result';S.used=MODES[S.size].min*60-left();result();scrollTo(0,0)}
+function result(){
+ const ok=items.map((q,k)=>S.a[k]===q.ans),n=ok.filter(Boolean).length;
+ const est=Math.round(Math.min(140,Math.max(70,100+15*(n/items.length-.5)/.18)));
+ const types=['도형 추론','수 추론','언어·논리'];
+ $.innerHTML=`<div class="card"><div class="sub">정답 수 · 소요시간 ${clock(S.used)}</div><div class="big">${n} / ${items.length}</div>
+ ${types.map(t=>{const x=items.map((q,k)=>q.type===t?ok[k]:null).filter(v=>v!==null),c=x.filter(Boolean).length;return`<div class="row"><span>${t}</span><span>${c} / ${x.length}</span></div><div class="bar"><i style="width:${c/x.length*100}%"></i></div>`}).join('')}</div>
+ <div class="card"><h2>재미로 보는 참고 지수: ${Math.max(70,est-8)}–${Math.min(140,est+8)}</h2>
+ <p class="sub">실측 IQ가 아닙니다. 응시자 표본으로 검증한 규준이 없어, "평균 정답률 50%, 표준편차 18%"라고 <b>임의로 가정</b>해 환산한 값입니다. 정확한 측정은 임상심리사의 검사(웩슬러 등)나 멘사의 감독 시험을 이용하세요.</p></div>
+ <button class="pri" id="again">새 문제로 다시 풀기</button>
+ <h2 style="margin-top:24px">해설</h2>
+ ${items.map((q,k)=>`<div class="card"><div class="sub">${k+1}번 · ${ok[k]?'정답':k in S.a?'오답':'미응답'}</div>${body(q)}<div class="opts ${q.text?'text':''}">${q.opts.map((o,j)=>`<button disabled style="opacity:1;${q.cells?'aspect-ratio:1':''}" class="${j===q.ans?'good':S.a[k]===j?'bad':''}">${o}</button>`).join('')}</div><p class="sub" style="white-space:pre-line">${q.why}\n(초록 테두리: 정답, 빨강: 내 오답)</p></div>`).join('')}`;
+ again.onclick=()=>{S={mode:'home'};home();scrollTo(0,0)};
+}
+const boot=d=>{if(d&&d.v===2&&d.seed){S=d;start()}else home()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+</script>
+</body>
+</html>
